@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VINASUMO - Hệ Thống Quạt Công Nghiệp</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .sidebar-navy { background-color: #001f3f; }
+        .product-card:hover { transform: translateY(-5px); transition: all 0.3s; }
+        
+        /* CSS cho ô Chat nhỏ gọn ở góc phải */
+        #chat-widget {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 350px;
+            z-index: 1000;
+            display: none; /* Ẩn mặc định, nhấn nút mới hiện */
+        }
+        .chat-container {
+            height: 400px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+            background: #f8fafc;
+        }
+        .chat-toggle-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #1e40af;
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            z-index: 1001;
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+
+    <!-- Top Header -->
+    <header class="bg-white border-b p-2 flex justify-between items-center px-4 md:px-10">
+        <div class="text-2xl font-black text-blue-900">VINASUMO</div>
+        <div class="flex items-center gap-6">
+            <div class="hidden md:block text-sm text-gray-600">
+                <i class="fas fa-map-marker-alt text-red-600"></i> Thuận An, Bình Dương
+            </div>
+            <div class="font-bold text-red-600">
+                <i class="fas fa-phone-alt"></i> 0829483868
+            </div>
+        </div>
+    </header>
+
+    <div class="flex min-h-screen">
+        <!-- Sidebar Menu (Cột 1) -->
+        <aside class="sidebar-navy w-64 hidden md:block text-white">
+            <div class="p-4 bg-blue-800 font-bold uppercase text-sm tracking-wider">Danh Mục Sản Phẩm</div>
+            <nav class="p-2 space-y-1">
+                <button onclick="changeCategory('quat-vuong')" class="w-full text-left p-3 hover:bg-blue-700 rounded transition flex items-center">
+                    <i class="fas fa-fan mr-3"></i> Quạt Hút Công Nghiệp
+                </button>
+                <button onclick="changeCategory('may-lam-mat')" class="w-full text-left p-3 hover:bg-blue-700 rounded transition flex items-center">
+                    <i class="fas fa-snowflake mr-3"></i> Máy Làm Mát Xưởng
+                </button>
+                <button onclick="changeCategory('quat-ly-tam')" class="w-full text-left p-3 hover:bg-blue-700 rounded transition flex items-center">
+                    <i class="fas fa-wind mr-3"></i> Quạt Ly Tâm Hút Mùi
+                </button>
+            </nav>
+        </aside>
+
+        <!-- Main Content (Cột 2) -->
+        <main class="flex-1 p-6">
+            <div id="category-title" class="text-2xl font-bold text-gray-800 mb-6 border-l-4 border-red-600 pl-3">Quạt Hút Công Nghiệp</div>
+            
+            <div id="product-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Sản phẩm sẽ tự động load vào đây -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Chat Widget (Góc phải dưới - Nhỏ gọn) -->
+    <div id="chat-toggle" class="chat-toggle-btn animate-bounce" onclick="toggleChat()">
+        <i class="fas fa-comment-dots text-2xl"></i>
+    </div>
+
+    <div id="chat-widget">
+        <div class="chat-container bg-white rounded-2xl overflow-hidden border border-gray-200">
+            <div class="bg-blue-900 p-4 text-white flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <div class="w-2 h-2 bg-green-400 rounded-full"></div>
+                    <span class="font-bold text-sm">Kỹ Sư AI Tư Vấn</span>
+                </div>
+                <button onclick="toggleChat()"><i class="fas fa-times"></i></button>
+            </div>
+            <div id="chat-messages" class="chat-messages text-sm flex flex-col gap-3">
+                <div class="bg-gray-200 p-2 rounded-lg self-start max-w-[80%]">
+                    Chào anh! Em là AI hỗ trợ kỹ thuật Vinasumo. Anh cần tư vấn mã quạt nào ạ?
+                </div>
+            </div>
+            <div class="p-3 border-t bg-white flex gap-2">
+                <input id="chat-input" type="text" class="flex-1 border rounded-full px-4 py-2 text-sm outline-none focus:border-blue-600" placeholder="Nhập câu hỏi...">
+                <button onclick="sendChat()" class="bg-blue-900 text-white p-2 rounded-full w-10 h-10 flex items-center justify-center">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Nút Gọi Nhanh -->
+    <a href="tel:0829483868" class="fixed bottom-24 right-5 bg-green-500 text-white w-12 h-12 rounded-full flex items-center justify-center shadow-lg z-50">
+        <i class="fas fa-phone"></i>
+    </a>
+
+    <script>
+        const products = {
+            'quat-vuong': [
+                { name: 'Quạt Hút Công Nghiệp 1380', specs: '1380x1380x400mm | 1.1kW | 44.500m3/h', img: 'https://quatcongnghiepthienma.vn/wp-content/uploads/2021/04/quat-thong-gio-vuong-cong-nghiep.jpg' },
+                { name: 'Quạt Hút Công Nghiệp 1100', specs: '1100x1100x400mm | 0.75kW | 32.000m3/h', img: 'https://quatcongnghiepthienma.vn/wp-content/uploads/2021/04/quat-thong-gio-vuong-cong-nghiep.jpg' }
+            ],
+            'may-lam-mat': [
+                { name: 'Máy làm mát TM-18TA', specs: '18.000m3/h | 1.1kW | Diện tích: 100-150m2', img: 'https://quatcongnghiepthienma.vn/wp-content/uploads/2021/04/may-lam-mat-tm-18ta-da-sa.jpg' }
+            ],
+            'quat-ly-tam': [
+                { name: 'Quạt Ly Tâm Trung Áp', specs: 'Chuyên hút mùi sơn, bụi gỗ. Motor chịu nhiệt.', img: 'https://quatcongnghiepthienma.vn/wp-content/uploads/2021/03/quat-ly-tam-trung-ap-truc-tiep.jpg' }
+            ]
+        };
+
+        function changeCategory(cat) {
+            const grid = document.getElementById('product-grid');
+            const title = document.getElementById('category-title');
+            grid.innerHTML = '';
+            
+            products[cat].forEach(p => {
+                grid.innerHTML += `
+                    <div class="bg-white p-4 rounded-xl shadow-sm border product-card">
+                        <img src="${p.img}" class="w-full h-48 object-contain mb-4">
+                        <h3 class="font-bold text-blue-900 mb-2">${p.name}</h3>
+                        <p class="text-xs text-gray-600 mb-4">${p.specs}</p>
+                        <a href="https://zalo.me/0829483868" class="block text-center bg-red-600 text-white py-2 rounded-lg text-sm font-bold">NHẬN BÁO GIÁ</a>
+                    </div>
+                `;
+            });
+            title.innerText = cat === 'quat-vuong' ? 'Quạt Hút Công Nghiệp' : (cat === 'may-lam-mat' ? 'Máy Làm Mát Xưởng' : 'Quạt Ly Tâm Hút Mùi');
+        }
+
+        function toggleChat() {
+            const widget = document.getElementById('chat-widget');
+            const toggle = document.getElementById('chat-toggle');
+            if(widget.style.display === 'block') {
+                widget.style.display = 'none';
+                toggle.style.display = 'flex';
+            } else {
+                widget.style.display = 'block';
+                toggle.style.display = 'none';
+            }
+        }
+
+        async function sendChat() {
+            const input = document.getElementById('chat-input');
+            const box = document.getElementById('chat-messages');
+            if(!input.value) return;
+
+            box.innerHTML += `<div class="bg-blue-100 p-2 rounded-lg self-end max-w-[80%]">${input.value}</div>`;
+            const val = input.value; input.value = ""; box.scrollTop = box.scrollHeight;
+
+            const res = await fetch('/ai-consultant', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({message: val})
+            });
+            const data = await res.json();
+            box.innerHTML += `<div class="bg-gray-200 p-2 rounded-lg self-start max-w-[80%]">${data.reply}</div>`;
+            box.scrollTop = box.scrollHeight;
+        }
+
+        // Khởi tạo trang với danh mục đầu tiên
+        changeCategory('quat-vuong');
+    </script>
+</body>
+</html>
